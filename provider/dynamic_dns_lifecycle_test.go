@@ -55,7 +55,7 @@ func TestDynamicDnsLifecycle(t *testing.T) {
 		Create:   integration.Operation{Inputs: inputs("atlas.example.com", "test-token")},
 		Updates: []integration.Operation{{Inputs: inputs("vpn.example.com", "new-token"), Hook: func(_, out property.Map) {
 			eq(t, out, "dynamicDnsId", "ddns-id")
-			if !out.Get("password").Secret() {
+			if !out.Get("password").IsSecret() {
 				t.Fatal("credential is not secret")
 			}
 			if client.live.HostName != "vpn.example.com" || client.live.XPassword != "new-token" {
