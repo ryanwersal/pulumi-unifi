@@ -95,13 +95,14 @@ func New() (p.Provider, error) {
 	diffConfig := provider.DiffConfig
 	provider.DiffConfig = func(ctx context.Context, req p.DiffRequest) (p.DiffResponse, error) {
 		clean := func(m property.Map) property.Map {
-			for key := range m.All {
+			for key := range m.All() {
 				if key == "version" || strings.HasPrefix(key, "__") {
 					m = m.Delete(key)
 				}
 			}
 			return m
 		}
+		req.State = clean(req.State)
 		req.OldInputs = clean(req.OldInputs)
 		req.Inputs = clean(req.Inputs)
 		return diffConfig(ctx, req)
